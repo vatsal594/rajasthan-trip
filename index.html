@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1629">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rajasthan">
 <meta name="robots" content="noindex, nofollow">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Lakes to Blue City</title>
@@ -216,6 +222,42 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
   .day-photos figure:nth-child(n+2){display:none}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* ---- on-trip mode ---- */
+.plan li{grid-template-columns:1.3rem 4.2rem minmax(0,1fr) auto;gap:.6rem}
+.tick{width:1.15rem;height:1.15rem;margin:.1rem 0 0;accent-color:var(--lake);align-self:start}
+.plan li.done .what b,.plan li.done .t{text-decoration:line-through;opacity:.5}
+.plan li.done{opacity:.6}
+.plan li.has-more{cursor:pointer}
+.plan li.has-more .what>b::after{content:" ▾";font-size:.7em;color:var(--muted)}
+.plan li.has-more.open .what>b::after{content:" ▴"}
+body:not(.details) .plan li:not(.open) .what small,
+body:not(.details) .plan li:not(.open) .what .dist,
+body:not(.details) .plan li:not(.open) .what .pics:not(.map){display:none}
+.plan li.now{background:color-mix(in srgb,var(--marigold) 16%,transparent);border-radius:8px;box-shadow:inset 3px 0 0 var(--marigold)}
+.plan li.next{background:color-mix(in srgb,var(--lake) 12%,transparent);border-radius:8px;box-shadow:inset 3px 0 0 var(--lake)}
+.plan li.now .t::after{content:"NOW";display:block;font-size:.62rem;color:var(--marigold);font-weight:700}
+.plan li.next .t::after{content:"NEXT";display:block;font-size:.62rem;color:var(--lake);font-weight:700}
+.day.is-today{box-shadow:0 0 0 2px var(--marigold)}
+.dtoggle{margin:.2rem 0 .4rem;font:600 .8rem var(--body);background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+.dtoggle[aria-pressed="true"]{background:var(--lake);color:#fff;border-color:var(--lake)}
+.daynav a.today{background:var(--marigold);color:#1b1b1b}
+.nownext{font-size:.8rem;padding:.35rem 1rem .45rem;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1100px;margin:0 auto}
+.nownext b{color:var(--lake)}
+.nownext .pics{margin-left:.4rem}
+#quick{padding:1.2rem 0 0}
+.qcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--marigold);border-radius:14px;padding:1rem 1.1rem}
+.qcard h3{margin:.2rem 0 .5rem;font-size:1.05rem}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;font-size:.9rem}
+.qlist li{display:grid;grid-template-columns:7.6rem minmax(0,1fr);gap:.6rem}
+.qt{font:500 .76rem var(--mono);color:var(--muted);padding-top:.12rem}
+.qbook{margin:.8rem 0 0;font-size:.88rem}
+.qhelp{margin:.35rem 0 0;font-size:.8rem;color:var(--muted)}
+.qnow{background:var(--chip);border-radius:10px;padding:.7rem .8rem;margin-bottom:.8rem;font-size:.92rem;line-height:1.5}
+.qnow .lbl{font:700 .68rem var(--mono);letter-spacing:.05em;margin-right:.4rem}
+.qnow .lbl.n{color:var(--marigold)}.qnow .lbl.x{color:var(--lake)}
+.qnow a.go{display:inline-block;margin-top:.45rem;font-weight:600;font-size:.82rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;text-decoration:none}
+@media (max-width:640px){.hero{min-height:52vh}.qlist li{grid-template-columns:1fr;gap:.05rem}}
 </style>
 
 </head>
@@ -238,9 +280,9 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
 
 <nav class="daynav" aria-label="Jump to a section">
   <div class="wrap">
+    <a href="#quick" id="todayLink" class="today">Today</a>
     <a href="#route">Route</a>
     <a href="#stays">Stays</a>
-    <a href="#maps">Maps</a>
     <a href="#d16">Wed 16<span>Bus</span></a>
     <a href="#d17">Thu 17<span>Old city</span></a>
     <a href="#d18">Fri 18<span>Gardens</span></a>
@@ -248,13 +290,34 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
     <a href="#d20">Sun 20<span>Jodhpur</span></a>
     <a href="#d21">Mon 21<span>Fort</span></a>
     <a href="#d22">Tue 22<span>Train</span></a>
+    <a href="#maps">Maps</a>
     <a href="#food">Food</a>
     <a href="#budget">Budget</a>
     <a href="#checklist">Checklist</a>
   </div>
+  <div class="nownext" id="nnBar" hidden></div>
 </nav>
 
 <main>
+<section id="quick">
+  <div class="wrap">
+    <div class="qcard">
+      <div id="qNow" class="qnow" hidden></div>
+      <h3>Quick info</h3>
+      <ul class="qlist">
+        <li><span class="qt">Wed 16 · 7:35 PM</span><span>Bus: Vatsal + Janhavi at Virar Phata (be there by 7:15 PM) <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Virar+Phata+bus+stop+Virar+East" target="_blank" rel="noopener">Map ↗</a></span></li>
+        <li><span class="qt">Thu 17 · 12:10 AM</span><span>Bus: Vishwa at Kamrej Char Rasta (be there by 11:50 PM on Wed) <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Kamrej+Char+Rasta+Surat" target="_blank" rel="noopener">Map ↗</a></span></li>
+        <li><span class="qt">Thu 17 – Sun 20</span><span><b>3 Raahi</b>: bag drop ~9:30 AM, check-in 1:00 PM, leave Sun 6:40 AM <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a></span></li>
+        <li><span class="qt">Sun 20 · 7:00 AM</span><span>Bus to Jodhpur from Udaipol, below Hotel Sangam (be there by 6:45 AM) <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Udaipol+bus+stand+Udaipur" target="_blank" rel="noopener">Map ↗</a></span></li>
+        <li><span class="qt">Sun 20 – Tue 22</span><span><b>Zostel</b>: bag drop ~12:15 PM, check-in 1:00 PM, leave Tue 4:30 AM <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span></li>
+        <li><span class="qt">Tue 22 · 5:10 AM</span><span>Train 14807 from Jodhpur Jn, coach BE1 (be there by 4:50 AM) <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jodhpur+Junction+railway+station" target="_blank" rel="noopener">Map ↗</a></span></li>
+      </ul>
+      <p class="qbook"><b>Book online:</b> Bagore show and City Palace (Thu 17) · Mehrangarh (Mon 21)</p>
+      <p class="qhelp">Tick stops as you go. Tap a stop for notes, distance and photos. Tickets are in the Drive folder.</p>
+    </div>
+  </div>
+</section>
+
 <section id="route">
   <div class="wrap">
     <div class="eyebrow">The route</div>
@@ -315,6 +378,164 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
 </section>
 
 
+<section id="days" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow">Day by day</div>
+    <h2>The plan, with costs per person</h2>
+    <button type="button" class="dtoggle" id="dToggle" aria-pressed="false">Show all details</button>
+    <p class="lede">Entry fees, boat, ropeway, autos and food are estimates from reviews and guides. Bus, train and hostel prices are what we paid.</p>
+
+    <article class="day home" id="d16">
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">WED 16 DEC</div><h3>Overnight bus to Udaipur</h3></div><div class="day-total">₹2,160</div></div>
+        <ul class="plan">
+          <li data-k="d16-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">6:30 PM</span><span class="what"><b>Dinner before the bus</b><small>Eat light; the bus has no rest stop listed</small></span><span class="c">200</span></li>
+          <li data-k="d16-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">7:35 PM</span><span class="what"><b>Vatsal + Janhavi board at Virar (E), Virar Phata highway</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Virar+Phata+bus+stop+Virar+East" target="_blank" rel="noopener">Map ↗</a><small>Nandu Patel AC sleeper · lower deck S5/S6 · booked ✅</small></span><span class="c">1,890</span></li>
+          <li data-k="d16-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">12:10 AM</span><span class="what"><b>Vishwa boards at Kamrej Char Rasta, Surat</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Kamrej+Char+Rasta+Surat" target="_blank" rel="noopener">Map ↗</a><small>Same bus, seat S4 across the aisle · be there by 11:50 PM; tracking link comes by SMS · booked ✅</small></span><span class="c">2,100</span></li>
+        </ul>
+        <p class="note">Day total uses the average bus fare of ₹1,960 each.</p>
+      </div>
+    </article>
+
+    <article class="day" id="d17">
+      <div class="day-photos">
+        <figure><img src="img/city_palace.jpg" alt="City Palace, Udaipur" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur" target="_blank" rel="noopener">City Palace ↗</a></figcaption></figure>
+        <figure><img src="img/jagmandir.jpg" alt="Jag Mandir island palace" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jag+Mandir+Udaipur" target="_blank" rel="noopener">Jag Mandir ↗</a></figcaption></figure>
+        <figure><img src="img/bagore.jpg" alt="Bagore Ki Haveli" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Bagore+Ki+Haveli+Udaipur" target="_blank" rel="noopener">Bagore Ki Haveli ↗</a></figcaption></figure>
+      </div>
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">THU 17 DEC</div><h3>Arrive, rest, City Palace at golden hour</h3></div><div class="day-total">₹1,355</div></div>
+        <ul class="plan">
+          <li data-k="d17-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:50 AM</span><span class="what"><b>Arrive at Reti Stand, auto to 3 Raahi</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Reti+Stand+Udaipur" target="_blank" rel="noopener">Map: Reti Stand ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map: 3 Raahi ↗</a><small>Drop bags, freshen up; 3 Raahi confirmed luggage drop from ~9:30 AM</small><span class="dist">≈ 3.9 km · auto ~15 min from 3 Raahi</span></span><span class="c">50</span></li>
+          <li data-k="d17-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Jagdish Shree Namkeen</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagdish+Shree+Restaurant+Namkeen+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagdish+Shree+Namkeen+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Poha, samosa, kachori · opposite the hostel</small><span class="dist">≈ 50 m walk · 1 min from 3 Raahi</span></span><span class="c">80</span></li>
+          <li data-k="d17-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">10:15 AM</span><span class="what"><b>Relax at Gangaur Ghat or the hostel rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+Udaipur+morning" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Quiet morning by the lake; rest after the bus</small><span class="dist">≈ 250 m walk · 3 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d17-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">1:00 PM</span><span class="what"><b>Check in, shower, get ready</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Wear your photo outfit; Plan B below if check-in is early</small></span><span class="c">–</span></li>
+          <li data-k="d17-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">2:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Krishna Dal Bati Restro</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Krishna+Dal+Bati+Restro+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Krishna+Dal+Bati+Restro+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Dal-baati churma · includes the auto</small><span class="dist">≈ 1.5 km walk · 20 min from 3 Raahi</span></span><span class="c">370</span></li>
+          <li data-k="d17-5"><input type="checkbox" class="tick" aria-label="Done"><span class="t">2:45 PM</span><span class="what"><b>City Palace gate and courtyard photos</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+courtyard" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Tripolia gate, Manek Chowk, the elephant courtyard</small><span class="dist">≈ 550 m walk · 7 min from 3 Raahi</span></span><span class="c">20</span></li>
+          <li data-k="d17-6"><input type="checkbox" class="tick" aria-label="Done"><span class="t">3:00 PM</span><span class="what"><b>City Palace museum</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+museum" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Museum+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Book online to skip the queue; the palace closes around 5:30 PM</small></span><span class="c">400</span></li>
+          <li data-k="d17-7"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:45 PM</span><span class="what"><b>Lakeside terraces: golden hour photos</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+lake+terrace+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Railing and parapet shots with the lake; ask if your ticket covers the terraces; leave by 5:25 PM</small><span class="dist">≈ 700 m walk · 9 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d17-8"><input type="checkbox" class="tick" aria-label="Done"><span class="t">5:40 PM</span><span class="what"><b>Gangaur Ghat: sunset and blue hour</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+sunset+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM; palaces light up around 6:00 PM</small><span class="dist">≈ 250 m walk · 3 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d17-9"><input type="checkbox" class="tick" aria-label="Done"><span class="t">7:00 PM</span><span class="what"><b>Bagore Ki Haveli folk dance show</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Bagore+Ki+Haveli+dance+show" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Bagore+Ki+Haveli+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Book online in advance (₹125); arrive by 6:30 PM</small><span class="dist">≈ 200 m walk · 3 min from 3 Raahi</span></span><span class="c">125</span></li>
+          <li data-k="d17-10"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:15 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gangaur Ghat chaat and American corn</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+street+food+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Street stalls right outside the show</small></span><span class="c">60</span></li>
+          <li data-k="d17-11"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:45 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Dinner at a cheap lake rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Natural+View+rooftop+restaurant+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Natural+View+Restaurant+Udaipur" target="_blank" rel="noopener">Map: Natural View ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Rainbow+Restaurant+Udaipur" target="_blank" rel="noopener">Map: Rainbow Restaurant ↗</a><small>Natural View or Rainbow Restaurant</small><span class="dist">≈ 150 m walk · 2 min from 3 Raahi</span></span><span class="c">250</span></li>
+        </ul>
+        <p class="note"><b>Plan B (early check-in or shower by ~10:30 AM):</b> 10:45 AM Jagdish Temple → 11:15 AM Gangaur Ghat and Bagore exterior → 12:15 PM Gulab Bagh → 1:00 PM lunch at Krishna Dal Bati → 1:45 PM rest → same afternoon from 2:45 PM. Then skip the Friday temple and Saturday Gulab Bagh.</p>
+      </div>
+    </article>
+
+    <article class="day" id="d18">
+      <div class="day-photos">
+        <figure><img src="img/saheliyon.jpg" alt="Saheliyon ki Bari gardens" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Saheliyon ki Bari ↗</a></figcaption></figure>
+        <figure><img src="img/sajjangarh.jpg" alt="Sajjangarh Monsoon Palace" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Sajjangarh+Monsoon+Palace" target="_blank" rel="noopener">Monsoon Palace ↗</a></figcaption></figure>
+        <figure><img src="img/fatehsagar.jpg" alt="Fateh Sagar Lake" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Fateh+Sagar+Lake+Udaipur" target="_blank" rel="noopener">Fateh Sagar ↗</a></figcaption></figure>
+      </div>
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">FRI 18 DEC</div><h3>Gardens, Nehru Park boat, Monsoon Palace sunset</h3></div><div class="day-total">₹1,500</div></div>
+        <ul class="plan">
+          <li data-k="d18-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:00 AM</span><span class="what"><b>Jagdish Temple</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Morning darshan · skip if done on Thursday (Plan B)</small></span><span class="c">–</span></li>
+          <li data-k="d18-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Paliwal</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Paliwal+kachori+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Paliwal+Restaurant+Jagdish+Chowk+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Pyaaz and hing kachori · Jagdish Temple Rd</small><span class="dist">≈ 100 m walk · 1 min from 3 Raahi</span></span><span class="c">60</span></li>
+          <li data-k="d18-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:15 AM</span><span class="what"><b>Fateh Sagar boat to Nehru Park</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Nehru+Garden+Fateh+Sagar+boat+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Fateh+Sagar+Lake+boating+point+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Nagar Nigam boat from the Fateh Sagar Road pier; calm water and soft light; check the fare at the counter</small><span class="dist">≈ 2.9 km · auto ~10 min from 3 Raahi</span></span><span class="c">180</span></li>
+          <li data-k="d18-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">10:30 AM</span><span class="what"><b>Saheliyon ki Bari</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Entry ₹30 · fountains in morning light</small><span class="dist">≈ 3.5 km · auto ~10 min from 3 Raahi</span></span><span class="c">30</span></li>
+          <li data-k="d18-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">11:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Pandit ji ki Lemon Tea</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Pandit+ji+ki+lemon+tea+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Pandit+Ji+Ki+Lemon+Tea+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>₹10 lemon tea, opposite Saheliyon ki Bari; then back to the hostel</small><span class="dist">≈ 3.5 km · auto ~10 min from 3 Raahi</span></span><span class="c">10</span></li>
+          <li data-k="d18-5"><input type="checkbox" class="tick" aria-label="Done"><span class="t">1:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Millets of Mewar</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Millets+of+Mewar+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Millets+of+Mewar+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Healthy local food; service can be slow</small><span class="dist">≈ 700 m walk · 9 min from 3 Raahi</span></span><span class="c">350</span></li>
+          <li data-k="d18-6"><input type="checkbox" class="tick" aria-label="Done"><span class="t">2:15 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Qalaa: coffee and photos only</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Qalaa+Art+Bar+Coffeehouse+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Qalaa+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Stunning interiors and good coffee; the food is average</small><span class="dist">≈ 1.2 km walk · 16 min from 3 Raahi</span></span><span class="c">200</span></li>
+          <li data-k="d18-7"><input type="checkbox" class="tick" aria-label="Done"><span class="t">3:00 PM</span><span class="what"><b>Rest at the hostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d18-8"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:00 PM</span><span class="what"><b>Auto to the Sajjangarh gate</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Sajjangarh+Wildlife+Sanctuary+gate+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Reach the sanctuary gate by about 4:30 PM; vehicle up the hill</small></span><span class="c">–</span></li>
+          <li data-k="d18-9"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:45 PM</span><span class="what"><b>Monsoon Palace sunset</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Sajjangarh+Monsoon+Palace+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Monsoon+Palace+Sajjangarh+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM over the lakes and hills</small><span class="dist">≈ 6.4 km · auto ~20 min from 3 Raahi</span></span><span class="c">150</span></li>
+          <li data-k="d18-10"><input type="checkbox" class="tick" aria-label="Done"><span class="t">6:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Fateh Sagar street snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Fateh+Sagar+lake+Udaipur+night" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Fateh+Sagar+Lake+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Cold coffee, bread pakoda at Kamlesh Tea, cheese sandwich at Jogniya Maa</small><span class="dist">≈ 3.2 km · auto ~10 min from 3 Raahi</span></span><span class="c">220</span></li>
+          <li data-k="d18-11"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Aasavar Chaat</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Aasavar+chaat+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Aasavar+Chaat+Centre+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Cheese dahi puri and pani puri, outside Chandpole</small><span class="dist">≈ 850 m walk · 11 min from 3 Raahi</span></span><span class="c">50</span></li>
+          <li data-k="d18-12"><input type="checkbox" class="tick" aria-label="Done"><span class="t">All day</span><span class="what"><b>Autos, split three ways</b></span><span class="c">250</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day" id="d19">
+      <div class="day-photos">
+        <figure><img src="img/gangaur.jpg" alt="Gangaur Ghat and Bagore Ki Haveli on Lake Pichola" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Gangaur Ghat ↗</a></figcaption></figure>
+        <figure><img src="img/ambrai.jpg" alt="City Palace across Lake Pichola, seen from the Ambrai side" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Ambrai+Ghat+Udaipur+view" target="_blank" rel="noopener">View from Ambrai Ghat ↗</a></figcaption></figure>
+      </div>
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">SAT 19 DEC</div><h3>Rooftop morning, boat, ropeway sunset, Ambrai at night</h3></div><div class="day-total">₹1,555</div></div>
+        <ul class="plan">
+          <li data-k="d19-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:45 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Roop Ji Nasta Centre</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Roop+Ji+Nasta+Centre+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Roop+Ji+Nasta+Centre+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Open samosa and chai · Bada Bazaar</small><span class="dist">≈ 650 m walk · 9 min from 3 Raahi</span></span><span class="c">80</span></li>
+          <li data-k="d19-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">10:00 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Jagat Niwas Palace rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagat+Niwas+Palace+rooftop+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagat+Niwas+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Coffee or Coke and photos; wear dark colours (white walls); ask about any minimum spend before sitting</small><span class="dist">≈ 250 m walk · 4 min from 3 Raahi</span></span><span class="c">300</span></li>
+          <li data-k="d19-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">10:45 AM</span><span class="what"><b>Shopping: Bada Bazaar, Hathi Pol, Jagdish Chowk</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Hathi+Pol+market+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Bada+Bazaar+Udaipur" target="_blank" rel="noopener">Map: Bada Bazaar ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Hathi+Pol+Bazaar+Udaipur" target="_blank" rel="noopener">Map: Hathi Pol ↗</a><small>Name-engraved leather diaries, Rajasthani mirrors, tote bags</small><span class="dist">≈ 850 m walk · 11 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d19-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">11:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · JMB and Pratap Chaat</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Pratap+Chaat+dahi+kachori+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=JMB+Bapu+Bazaar+Udaipur" target="_blank" rel="noopener">Map: JMB ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Pratap+Chaat+Surajpole+Udaipur" target="_blank" rel="noopener">Map: Pratap Chaat ↗</a><small>JMB kachori or sweets (Bapu Bazaar) and Pratap Chaat dahi kachori (Surajpole)</small><span class="dist">≈ 2.0 km · auto ~5 min from 3 Raahi</span></span><span class="c">100</span></li>
+          <li data-k="d19-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">12:15 PM</span><span class="what"><b>Gulab Bagh</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gulab+Bagh+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gulab+Bagh+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Skip if done on Thursday (Plan B)</small><span class="dist">≈ 1.6 km · auto ~5 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d19-5"><input type="checkbox" class="tick" aria-label="Done"><span class="t">1:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Natraj Dining Hall</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Natraj+Dining+Hall+Udaipur+thali" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Natraj+Dining+Hall+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Unlimited Rajasthani thali</small><span class="dist">≈ 2.4 km · auto ~10 min from 3 Raahi</span></span><span class="c">350</span></li>
+          <li data-k="d19-6"><input type="checkbox" class="tick" aria-label="Done"><span class="t">2:15 PM</span><span class="what"><b>Rest at the hostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d19-7"><input type="checkbox" class="tick" aria-label="Done"><span class="t">3:00 PM</span><span class="what"><b>Lake Pichola boat (municipal point)</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Lake+Pichola+boat+ride+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Lal+Ghat+boating+point+Lake+Pichola+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>About ₹185; afternoon light on City Palace; confirm the jetty at 3 Raahi</small></span><span class="c">185</span></li>
+          <li data-k="d19-8"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:15 PM</span><span class="what"><b>Frames of Dudh Talai, then the ropeway queue</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Dudh+Talai+frames+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Dudh+Talai+Udaipur" target="_blank" rel="noopener">Map: Dudh Talai ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Karni+Mata+ropeway+Udaipur" target="_blank" rel="noopener">Map: Karni Mata ↗</a><small>Join the queue by 4:30 PM; waits can be 20–60 min</small><span class="dist">≈ 1.7 km · auto ~5 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d19-9"><input type="checkbox" class="tick" aria-label="Done"><span class="t">5:00 PM</span><span class="what"><b>Karni Mata hilltop: sunset, stay until dark</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Karni+Mata+ropeway+Udaipur+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Manshapurna+Karni+Mata+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM; colours peak just after</small></span><span class="c">100</span></li>
+          <li data-k="d19-10"><input type="checkbox" class="tick" aria-label="Done"><span class="t">6:45 PM</span><span class="what"><b>Ambrai Ghat after dark</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Ambrai+Ghat+night+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Ambrai+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>City Palace lit up with reflections; the ghat closes around 8 PM</small><span class="dist">≈ 600 m walk · 8 min from 3 Raahi</span></span><span class="c">–</span></li>
+          <li data-k="d19-11"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Jheel's Ginger Coffee Bar</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jheel%27s+Ginger+Coffee+Bar+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jheel%27s+Ginger+Coffee+Bar+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Nutella pancake and veg pizza, lake view</small><span class="dist">≈ 200 m walk · 3 min from 3 Raahi</span></span><span class="c">300</span></li>
+          <li data-k="d19-12"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:00 PM</span><span class="what"><b>Pack and settle bills</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Bus leaves Udaipol at 7:00 AM</small></span><span class="c">–</span></li>
+          <li data-k="d19-13"><input type="checkbox" class="tick" aria-label="Done"><span class="t">All day</span><span class="what"><b>Autos</b></span><span class="c">140</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day" id="d20">
+      <div class="day-photos">
+        <figure><img src="img/toorji.jpg" alt="Toorji ka Jhalra stepwell" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Toorji ka Jhalra ↗</a></figcaption></figure>
+        <figure><img src="img/clocktower.jpg" alt="Jodhpur Clock Tower" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Ghanta+Ghar+Clock+Tower+Jodhpur" target="_blank" rel="noopener">Clock Tower ↗</a></figcaption></figure>
+      </div>
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">SUN 20 DEC</div><h3>Bus to Jodhpur, stepwell, fort at sunset</h3></div><div class="day-total">₹1,215</div></div>
+        <ul class="plan">
+          <li data-k="d20-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">6:40 AM</span><span class="what"><b>Check out, auto to Udaipol bus stand</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Udaipol+bus+stand+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Pickup below Hotel Sangam · warm layer for the cold morning</small><span class="dist">≈ 2.4 km · auto ~10 min from 3 Raahi</span></span><span class="c">30</span></li>
+          <li data-k="d20-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">7:00 AM</span><span class="what"><b>Swaroop Rath bus to Jodhpur</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Udaipol+bus+stand+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Booked ✅ · seats 15, 14, 10 · includes breakfast on board</small></span><span class="c">585</span></li>
+          <li data-k="d20-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">11:50 AM</span><span class="what"><b>Arrive at Paota, auto to Zostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Paota+Circle+Jodhpur" target="_blank" rel="noopener">Map: Paota Circle ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map: Zostel ↗</a><small>Drop bags; check-in from 1:00 PM</small><span class="dist">≈ 2.0 km · auto ~5 min from Zostel</span></span><span class="c">30</span></li>
+          <li data-k="d20-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">12:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Shri Mishrilal</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Shri+Mishrilal+makhaniya+lassi+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Mishrilal+Hotel+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Makhaniya lassi (heavy, share one) and pyaaz kachori</small><span class="dist">≈ 500 m walk · 7 min from Zostel</span></span><span class="c">150</span></li>
+          <li data-k="d20-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">1:00 PM</span><span class="what"><b>Check in, shower, rest</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d20-5"><input type="checkbox" class="tick" aria-label="Done"><span class="t">3:30 PM</span><span class="what"><b>Toorji ka Jhalra stepwell</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Warm late-afternoon light on the steps</small><span class="dist">≈ 100 m walk · 1 min from Zostel</span></span><span class="c">–</span></li>
+          <li data-k="d20-6"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Sardar Market snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Arora+shahi+samosa+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Arora+Namkeen+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map: Arora Namkeen ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Chaturbhuj+Rameshchand+Jodhpur" target="_blank" rel="noopener">Map: Chaturbhuj Rameshchand ↗</a><small>Arora shahi samosa and palak patta chaat, then Chaturbhuj gulab jamun</small><span class="dist">≈ 500 m walk · 6 min from Zostel</span></span><span class="c">120</span></li>
+          <li data-k="d20-7"><input type="checkbox" class="tick" aria-label="Done"><span class="t">5:20 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gopal Roof Top</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gopal+Roof+Top+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gopal+Roof+Top+Restaurant+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Sunset on Mehrangarh (~5:50 PM), then the fort lit up; early dinner here</small><span class="dist">≈ 250 m walk · 3 min from Zostel</span></span><span class="c">300</span></li>
+          <li data-k="d20-8"><input type="checkbox" class="tick" aria-label="Done"><span class="t">7:30 PM</span><span class="what"><b>Clock Tower lit up</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Ghanta+Ghar+Jodhpur+night" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Ghanta+Ghar+Clock+Tower+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Night photos and the market buzz</small><span class="dist">≈ 350 m walk · 4 min from Zostel</span></span><span class="c">–</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day" id="d21">
+      <div class="day-photos">
+        <figure><img src="img/mehrangarh.jpg" alt="Mehrangarh Fort" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Mehrangarh ↗</a></figcaption></figure>
+        <figure><img src="img/jaswant.jpg" alt="Jaswant Thada" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Jaswant Thada ↗</a></figcaption></figure>
+        <figure><img src="img/bluecity.jpg" alt="Blue houses of Jodhpur seen from the fort" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jodhpur+blue+city" target="_blank" rel="noopener">The blue city ↗</a></figcaption></figure>
+      </div>
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">MON 21 DEC</div><h3>Mehrangarh, blue lanes, Jaswant Thada, Gypsy thali</h3></div><div class="day-total">₹1,284</div></div>
+        <ul class="plan">
+          <li data-k="d21-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:00 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Janta Sweet Home</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Janta+Sweet+Home+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Janta+Sweet+Home+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Mirchi bada, pyaaz kachori, one mawa kachori to share</small><span class="dist">≈ 1.3 km walk · 18 min from Zostel</span></span><span class="c">130</span></li>
+          <li data-k="d21-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">8:45 AM</span><span class="what"><b>Auto up to the Mehrangarh gate</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Spares the ankle; there is a lift inside (small fee)</small></span><span class="c">–</span></li>
+          <li data-k="d21-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:00 AM</span><span class="what"><b>Mehrangarh Fort</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Opens 9:00 AM; book online; about ₹100 with audio guide; camera fee may apply</small><span class="dist">≈ 1.5 km walk · 20 min from Zostel</span></span><span class="c">100</span></li>
+          <li data-k="d21-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">11:30 AM</span><span class="what"><b>Rest at Zostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d21-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">1:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Vijay Restaurant</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Vijay+Restaurant+Jodhpur+malai+roti" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Vijay+Restaurant+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Malai roti, gulab jamun ki sabzi, Jodhpuri kabuli · opposite Sardar Market</small><span class="dist">≈ 400 m walk · 5 min from Zostel</span></span><span class="c">250</span></li>
+          <li data-k="d21-5"><input type="checkbox" class="tick" aria-label="Done"><span class="t">2:30 PM</span><span class="what"><b>Blue city lanes</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jodhpur+blue+city+Navchokiya+lanes" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Navchokiya+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Navchokiya and Brahmpuri; short loops at an easy pace</small><span class="dist">≈ 900 m walk · 12 min from Zostel</span></span><span class="c">–</span></li>
+          <li data-k="d21-6"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:00 PM</span><span class="what"><b>Jaswant Thada</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Marble in golden light and the Mehrangarh south-face photo; finish by 5:00 PM</small><span class="dist">≈ 1.6 km walk · 21 min from Zostel</span></span><span class="c">30</span></li>
+          <li data-k="d21-7"><input type="checkbox" class="tick" aria-label="Done"><span class="t">5:00 PM</span><span class="what"><b>Sunset from Jaswant Thada or the Zostel rooftop</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:50 PM</small></span><span class="c">–</span></li>
+          <li data-k="d21-8"><input type="checkbox" class="tick" aria-label="Done"><span class="t">7:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gypsy</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gypsy+restaurant+Jodhpur+thali" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gypsy+Vegetarian+Restaurant+Sardarpura+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Unlimited thali, ₹499 + GST; try the lahsuni kofta, masala paratha, halwa, ker sangri</small><span class="dist">≈ 3.9 km · auto ~15 min from Zostel</span></span><span class="c">524</span></li>
+          <li data-k="d21-9"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Motu Jalebi or Mishrilal rabri, plus train snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Motu+jalebi+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Motu+Jalebi+Wala+Jodhpur" target="_blank" rel="noopener">Map: Motu Jalebi ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Mishrilal+Hotel+Jodhpur" target="_blank" rel="noopener">Map: Shri Mishrilal ↗</a><small>Buy ghevar or mawa kachori for tomorrow</small><span class="dist">≈ 350 m walk · 4 min from Zostel</span></span><span class="c">100</span></li>
+          <li data-k="d21-10"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:30 PM</span><span class="what"><b>Pack; tell Zostel you leave at 4:30 AM</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d21-11"><input type="checkbox" class="tick" aria-label="Done"><span class="t">All day</span><span class="what"><b>Autos</b></span><span class="c">150</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="day home" id="d22">
+      <div class="day-body">
+        <div class="day-head"><div><div class="date">TUE 22 DEC</div><h3>AC day train home</h3></div><div class="day-total">₹1,788</div></div>
+        <ul class="plan">
+          <li data-k="d22-0"><input type="checkbox" class="tick" aria-label="Done"><span class="t">4:30 AM</span><span class="what"><b>Check out of Zostel, auto to Jodhpur Jn</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jodhpur+Junction+railway+station" target="_blank" rel="noopener">Map ↗</a><small>Keep ID handy; autos wait near the Clock Tower</small><span class="dist">≈ 2.0 km · auto ~5 min from Zostel</span></span><span class="c">30</span></li>
+          <li data-k="d22-1"><input type="checkbox" class="tick" aria-label="Done"><span class="t">5:10 AM</span><span class="what"><b>Train 14807, AC 3-tier, coach BE1</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jodhpur+Junction+railway+station" target="_blank" rel="noopener">Map ↗</a><small>Berths 33, 34, 36 in one bay · booked ✅</small></span><span class="c">1,288</span></li>
+          <li data-k="d22-2"><input type="checkbox" class="tick" aria-label="Done"><span class="t">Day</span><span class="what"><b><span class="food-ico">Eat</span> · Breakfast, lunch and snacks on the train</b><small>Buy kachori and fruit in Jodhpur the night before</small></span><span class="c">450</span></li>
+          <li data-k="d22-3"><input type="checkbox" class="tick" aria-label="Done"><span class="t">Evening</span><span class="what"><b>Vishwa gets off at Surat</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Surat+railway+station" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
+          <li data-k="d22-4"><input type="checkbox" class="tick" aria-label="Done"><span class="t">9:42 PM</span><span class="what"><b>Vatsal + Janhavi at Borivali, then the local to Virar</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Borivali+railway+station" target="_blank" rel="noopener">Map ↗</a></span><span class="c">20</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
 <section id="maps" style="padding-top:0">
   <div class="wrap">
     <div class="eyebrow">Where everything is</div>
@@ -336,163 +557,6 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
           <ol class="places"><li class="grp">See</li><li><span class="pin see">1</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Toorji+ka+Jhalra+stepwell+Jodhpur" target="_blank" rel="noopener">Toorji ka Jhalra stepwell</a></span><span class="pd">≈ 100 m walk · 1 min</span></li><li><span class="pin see">2</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Clock+Tower+Jodhpur" target="_blank" rel="noopener">Clock Tower</a></span><span class="pd">≈ 350 m walk · 4 min</span></li><li><span class="pin see">3</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Mehrangarh Fort</a></span><span class="pd">≈ 1.5 km walk · 20 min</span></li><li><span class="pin see">4</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Blue+lanes+Jodhpur" target="_blank" rel="noopener">Blue lanes (Navchokiya)</a></span><span class="pd">≈ 900 m walk · 12 min</span></li><li><span class="pin see">5</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Jaswant Thada</a></span><span class="pd">≈ 1.6 km walk · 21 min</span></li><li class="grp">Shop</li><li><span class="pin shop">6</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Sardar+Market+Jodhpur" target="_blank" rel="noopener">Sardar Market</a></span><span class="pd">≈ 400 m walk · 6 min</span></li><li class="grp">Eat</li><li><span class="pin eat">7</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Namaste+Caf%C3%A9+Jodhpur" target="_blank" rel="noopener">Namaste Café</a></span><span class="pd">≈ 200 m walk · 3 min</span></li><li><span class="pin eat">8</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Gopal+Roof+Top+Jodhpur" target="_blank" rel="noopener">Gopal Roof Top</a></span><span class="pd">≈ 250 m walk · 3 min</span></li><li><span class="pin eat">9</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Motu+Jalebi+Jodhpur" target="_blank" rel="noopener">Motu Jalebi (Tripolia Bazaar)</a></span><span class="pd">≈ 350 m walk · 4 min</span></li><li><span class="pin eat">10</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Chaturbhuj+Rameshchand+Jodhpur" target="_blank" rel="noopener">Chaturbhuj Rameshchand</a></span><span class="pd">≈ 350 m walk · 5 min</span></li><li><span class="pin eat">11</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Vijay+Restaurant+Jodhpur" target="_blank" rel="noopener">Vijay Restaurant</a></span><span class="pd">≈ 400 m walk · 5 min</span></li><li><span class="pin eat">12</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Arora+Namkeen+%2F+Chat+Bhandar+Jodhpur" target="_blank" rel="noopener">Arora Namkeen / Chat Bhandar</a></span><span class="pd">≈ 500 m walk · 6 min</span></li><li><span class="pin eat">13</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Shri+Mishrilal+Jodhpur" target="_blank" rel="noopener">Shri Mishrilal</a></span><span class="pd">≈ 500 m walk · 7 min</span></li><li><span class="pin eat">14</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Janta+Sweet+Home+Jodhpur" target="_blank" rel="noopener">Janta Sweet Home</a></span><span class="pd">≈ 1.3 km walk · 18 min</span></li><li><span class="pin eat">15</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Gypsy+Jodhpur" target="_blank" rel="noopener">Gypsy</a></span><span class="pd">≈ 3.9 km · auto ~15 min</span></li><li class="grp">Getting in and out</li><li><span class="pin go">16</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Paota+Jodhpur" target="_blank" rel="noopener">Paota (bus drop, Sun 20)</a></span><span class="pd">≈ 2.0 km · auto ~5 min</span></li><li><span class="pin go">17</span><span class="pn"><a href="https://www.google.com/search?tbm=isch&q=Jodhpur+Jn+station+Jodhpur" target="_blank" rel="noopener">Jodhpur Jn station (train, Tue 22)</a></span><span class="pd">≈ 2.0 km · auto ~5 min</span></li></ol>
         </div>
       </div>
-  </div>
-</section>
-
-<section id="days" style="padding-top:0">
-  <div class="wrap">
-    <div class="eyebrow">Day by day</div>
-    <h2>The plan, with costs per person</h2>
-    <p class="lede">Entry fees, boat, ropeway, autos and food are estimates from reviews and guides. Bus, train and hostel prices are what we paid.</p>
-
-    <article class="day home" id="d16">
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">WED 16 DEC</div><h3>Overnight bus to Udaipur</h3></div><div class="day-total">₹2,160</div></div>
-        <ul class="plan">
-          <li><span class="t">6:30 PM</span><span class="what"><b>Dinner before the bus</b><small>Eat light; the bus has no rest stop listed</small></span><span class="c">200</span></li>
-          <li><span class="t">7:35 PM</span><span class="what"><b>Vatsal + Janhavi board at Virar (E), Virar Phata highway</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Virar+Phata+bus+stop+Virar+East" target="_blank" rel="noopener">Map ↗</a><small>Nandu Patel AC sleeper · lower deck S5/S6 · booked ✅</small></span><span class="c">1,890</span></li>
-          <li><span class="t">12:10 AM</span><span class="what"><b>Vishwa boards at Kamrej Char Rasta, Surat</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Kamrej+Char+Rasta+Surat" target="_blank" rel="noopener">Map ↗</a><small>Same bus, seat S4 across the aisle · be there by 11:50 PM; tracking link comes by SMS · booked ✅</small></span><span class="c">2,100</span></li>
-        </ul>
-        <p class="note">Day total uses the average bus fare of ₹1,960 each.</p>
-      </div>
-    </article>
-
-    <article class="day" id="d17">
-      <div class="day-photos">
-        <figure><img src="img/city_palace.jpg" alt="City Palace, Udaipur" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur" target="_blank" rel="noopener">City Palace ↗</a></figcaption></figure>
-        <figure><img src="img/jagmandir.jpg" alt="Jag Mandir island palace" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jag+Mandir+Udaipur" target="_blank" rel="noopener">Jag Mandir ↗</a></figcaption></figure>
-        <figure><img src="img/bagore.jpg" alt="Bagore Ki Haveli" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Bagore+Ki+Haveli+Udaipur" target="_blank" rel="noopener">Bagore Ki Haveli ↗</a></figcaption></figure>
-      </div>
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">THU 17 DEC</div><h3>Arrive, rest, City Palace at golden hour</h3></div><div class="day-total">₹1,355</div></div>
-        <ul class="plan">
-          <li><span class="t">8:50 AM</span><span class="what"><b>Arrive at Reti Stand, auto to 3 Raahi</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Reti+Stand+Udaipur" target="_blank" rel="noopener">Map: Reti Stand ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map: 3 Raahi ↗</a><small>Drop bags, freshen up; 3 Raahi confirmed luggage drop from ~9:30 AM</small><span class="dist">≈ 3.9 km · auto ~15 min from 3 Raahi</span></span><span class="c">50</span></li>
-          <li><span class="t">9:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Jagdish Shree Namkeen</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagdish+Shree+Restaurant+Namkeen+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagdish+Shree+Namkeen+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Poha, samosa, kachori · opposite the hostel</small><span class="dist">≈ 50 m walk · 1 min from 3 Raahi</span></span><span class="c">80</span></li>
-          <li><span class="t">10:15 AM</span><span class="what"><b>Relax at Gangaur Ghat or the hostel rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+Udaipur+morning" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Quiet morning by the lake; rest after the bus</small><span class="dist">≈ 250 m walk · 3 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">1:00 PM</span><span class="what"><b>Check in, shower, get ready</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Wear your photo outfit; Plan B below if check-in is early</small></span><span class="c">–</span></li>
-          <li><span class="t">2:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Krishna Dal Bati Restro</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Krishna+Dal+Bati+Restro+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Krishna+Dal+Bati+Restro+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Dal-baati churma · includes the auto</small><span class="dist">≈ 1.5 km walk · 20 min from 3 Raahi</span></span><span class="c">370</span></li>
-          <li><span class="t">2:45 PM</span><span class="what"><b>City Palace gate and courtyard photos</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+courtyard" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Tripolia gate, Manek Chowk, the elephant courtyard</small><span class="dist">≈ 550 m walk · 7 min from 3 Raahi</span></span><span class="c">20</span></li>
-          <li><span class="t">3:00 PM</span><span class="what"><b>City Palace museum</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+museum" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Museum+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Book online to skip the queue; the palace closes around 5:30 PM</small></span><span class="c">400</span></li>
-          <li><span class="t">4:45 PM</span><span class="what"><b>Lakeside terraces: golden hour photos</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=City+Palace+Udaipur+lake+terrace+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=City+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Railing and parapet shots with the lake; ask if your ticket covers the terraces; leave by 5:25 PM</small><span class="dist">≈ 700 m walk · 9 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">5:40 PM</span><span class="what"><b>Gangaur Ghat: sunset and blue hour</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+sunset+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM; palaces light up around 6:00 PM</small><span class="dist">≈ 250 m walk · 3 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">7:00 PM</span><span class="what"><b>Bagore Ki Haveli folk dance show</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Bagore+Ki+Haveli+dance+show" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Bagore+Ki+Haveli+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Book online in advance (₹125); arrive by 6:30 PM</small><span class="dist">≈ 200 m walk · 3 min from 3 Raahi</span></span><span class="c">125</span></li>
-          <li><span class="t">8:15 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gangaur Ghat chaat and American corn</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+street+food+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Street stalls right outside the show</small></span><span class="c">60</span></li>
-          <li><span class="t">8:45 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Dinner at a cheap lake rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Natural+View+rooftop+restaurant+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Natural+View+Restaurant+Udaipur" target="_blank" rel="noopener">Map: Natural View ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Rainbow+Restaurant+Udaipur" target="_blank" rel="noopener">Map: Rainbow Restaurant ↗</a><small>Natural View or Rainbow Restaurant</small><span class="dist">≈ 150 m walk · 2 min from 3 Raahi</span></span><span class="c">250</span></li>
-        </ul>
-        <p class="note"><b>Plan B (early check-in or shower by ~10:30 AM):</b> 10:45 AM Jagdish Temple → 11:15 AM Gangaur Ghat and Bagore exterior → 12:15 PM Gulab Bagh → 1:00 PM lunch at Krishna Dal Bati → 1:45 PM rest → same afternoon from 2:45 PM. Then skip the Friday temple and Saturday Gulab Bagh.</p>
-      </div>
-    </article>
-
-    <article class="day" id="d18">
-      <div class="day-photos">
-        <figure><img src="img/saheliyon.jpg" alt="Saheliyon ki Bari gardens" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Saheliyon ki Bari ↗</a></figcaption></figure>
-        <figure><img src="img/sajjangarh.jpg" alt="Sajjangarh Monsoon Palace" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Sajjangarh+Monsoon+Palace" target="_blank" rel="noopener">Monsoon Palace ↗</a></figcaption></figure>
-        <figure><img src="img/fatehsagar.jpg" alt="Fateh Sagar Lake" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Fateh+Sagar+Lake+Udaipur" target="_blank" rel="noopener">Fateh Sagar ↗</a></figcaption></figure>
-      </div>
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">FRI 18 DEC</div><h3>Gardens, Nehru Park boat, Monsoon Palace sunset</h3></div><div class="day-total">₹1,500</div></div>
-        <ul class="plan">
-          <li><span class="t">8:00 AM</span><span class="what"><b>Jagdish Temple</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Morning darshan · skip if done on Thursday (Plan B)</small></span><span class="c">–</span></li>
-          <li><span class="t">8:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Paliwal</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Paliwal+kachori+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Paliwal+Restaurant+Jagdish+Chowk+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Pyaaz and hing kachori · Jagdish Temple Rd</small><span class="dist">≈ 100 m walk · 1 min from 3 Raahi</span></span><span class="c">60</span></li>
-          <li><span class="t">9:15 AM</span><span class="what"><b>Fateh Sagar boat to Nehru Park</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Nehru+Garden+Fateh+Sagar+boat+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Fateh+Sagar+Lake+boating+point+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Nagar Nigam boat from the Fateh Sagar Road pier; calm water and soft light; check the fare at the counter</small><span class="dist">≈ 2.9 km · auto ~10 min from 3 Raahi</span></span><span class="c">180</span></li>
-          <li><span class="t">10:30 AM</span><span class="what"><b>Saheliyon ki Bari</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Saheliyon+ki+Bari+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Entry ₹30 · fountains in morning light</small><span class="dist">≈ 3.5 km · auto ~10 min from 3 Raahi</span></span><span class="c">30</span></li>
-          <li><span class="t">11:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Pandit ji ki Lemon Tea</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Pandit+ji+ki+lemon+tea+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Pandit+Ji+Ki+Lemon+Tea+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>₹10 lemon tea, opposite Saheliyon ki Bari; then back to the hostel</small><span class="dist">≈ 3.5 km · auto ~10 min from 3 Raahi</span></span><span class="c">10</span></li>
-          <li><span class="t">1:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Millets of Mewar</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Millets+of+Mewar+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Millets+of+Mewar+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Healthy local food; service can be slow</small><span class="dist">≈ 700 m walk · 9 min from 3 Raahi</span></span><span class="c">350</span></li>
-          <li><span class="t">2:15 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Qalaa: coffee and photos only</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Qalaa+Art+Bar+Coffeehouse+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Qalaa+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Stunning interiors and good coffee; the food is average</small><span class="dist">≈ 1.2 km walk · 16 min from 3 Raahi</span></span><span class="c">200</span></li>
-          <li><span class="t">3:00 PM</span><span class="what"><b>Rest at the hostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">4:00 PM</span><span class="what"><b>Auto to the Sajjangarh gate</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Sajjangarh+Wildlife+Sanctuary+gate+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Reach the sanctuary gate by about 4:30 PM; vehicle up the hill</small></span><span class="c">–</span></li>
-          <li><span class="t">4:45 PM</span><span class="what"><b>Monsoon Palace sunset</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Sajjangarh+Monsoon+Palace+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Monsoon+Palace+Sajjangarh+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM over the lakes and hills</small><span class="dist">≈ 6.4 km · auto ~20 min from 3 Raahi</span></span><span class="c">150</span></li>
-          <li><span class="t">6:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Fateh Sagar street snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Fateh+Sagar+lake+Udaipur+night" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Fateh+Sagar+Lake+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Cold coffee, bread pakoda at Kamlesh Tea, cheese sandwich at Jogniya Maa</small><span class="dist">≈ 3.2 km · auto ~10 min from 3 Raahi</span></span><span class="c">220</span></li>
-          <li><span class="t">8:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Aasavar Chaat</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Aasavar+chaat+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Aasavar+Chaat+Centre+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Cheese dahi puri and pani puri, outside Chandpole</small><span class="dist">≈ 850 m walk · 11 min from 3 Raahi</span></span><span class="c">50</span></li>
-          <li><span class="t">All day</span><span class="what"><b>Autos, split three ways</b></span><span class="c">250</span></li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="day" id="d19">
-      <div class="day-photos">
-        <figure><img src="img/gangaur.jpg" alt="Gangaur Ghat and Bagore Ki Haveli on Lake Pichola" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Gangaur+Ghat+Udaipur" target="_blank" rel="noopener">Gangaur Ghat ↗</a></figcaption></figure>
-        <figure><img src="img/ambrai.jpg" alt="City Palace across Lake Pichola, seen from the Ambrai side" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Ambrai+Ghat+Udaipur+view" target="_blank" rel="noopener">View from Ambrai Ghat ↗</a></figcaption></figure>
-      </div>
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">SAT 19 DEC</div><h3>Rooftop morning, boat, ropeway sunset, Ambrai at night</h3></div><div class="day-total">₹1,555</div></div>
-        <ul class="plan">
-          <li><span class="t">8:45 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Roop Ji Nasta Centre</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Roop+Ji+Nasta+Centre+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Roop+Ji+Nasta+Centre+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Open samosa and chai · Bada Bazaar</small><span class="dist">≈ 650 m walk · 9 min from 3 Raahi</span></span><span class="c">80</span></li>
-          <li><span class="t">10:00 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Jagat Niwas Palace rooftop</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jagat+Niwas+Palace+rooftop+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jagat+Niwas+Palace+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Coffee or Coke and photos; wear dark colours (white walls); ask about any minimum spend before sitting</small><span class="dist">≈ 250 m walk · 4 min from 3 Raahi</span></span><span class="c">300</span></li>
-          <li><span class="t">10:45 AM</span><span class="what"><b>Shopping: Bada Bazaar, Hathi Pol, Jagdish Chowk</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Hathi+Pol+market+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Bada+Bazaar+Udaipur" target="_blank" rel="noopener">Map: Bada Bazaar ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Hathi+Pol+Bazaar+Udaipur" target="_blank" rel="noopener">Map: Hathi Pol ↗</a><small>Name-engraved leather diaries, Rajasthani mirrors, tote bags</small><span class="dist">≈ 850 m walk · 11 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">11:30 AM</span><span class="what"><b><span class="food-ico">Eat</span> · JMB and Pratap Chaat</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Pratap+Chaat+dahi+kachori+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=JMB+Bapu+Bazaar+Udaipur" target="_blank" rel="noopener">Map: JMB ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Pratap+Chaat+Surajpole+Udaipur" target="_blank" rel="noopener">Map: Pratap Chaat ↗</a><small>JMB kachori or sweets (Bapu Bazaar) and Pratap Chaat dahi kachori (Surajpole)</small><span class="dist">≈ 2.0 km · auto ~5 min from 3 Raahi</span></span><span class="c">100</span></li>
-          <li><span class="t">12:15 PM</span><span class="what"><b>Gulab Bagh</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gulab+Bagh+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gulab+Bagh+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Skip if done on Thursday (Plan B)</small><span class="dist">≈ 1.6 km · auto ~5 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">1:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Natraj Dining Hall</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Natraj+Dining+Hall+Udaipur+thali" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Natraj+Dining+Hall+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Unlimited Rajasthani thali</small><span class="dist">≈ 2.4 km · auto ~10 min from 3 Raahi</span></span><span class="c">350</span></li>
-          <li><span class="t">2:15 PM</span><span class="what"><b>Rest at the hostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">3:00 PM</span><span class="what"><b>Lake Pichola boat (municipal point)</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Lake+Pichola+boat+ride+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Lal+Ghat+boating+point+Lake+Pichola+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>About ₹185; afternoon light on City Palace; confirm the jetty at 3 Raahi</small></span><span class="c">185</span></li>
-          <li><span class="t">4:15 PM</span><span class="what"><b>Frames of Dudh Talai, then the ropeway queue</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Dudh+Talai+frames+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Dudh+Talai+Udaipur" target="_blank" rel="noopener">Map: Dudh Talai ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Karni+Mata+ropeway+Udaipur" target="_blank" rel="noopener">Map: Karni Mata ↗</a><small>Join the queue by 4:30 PM; waits can be 20–60 min</small><span class="dist">≈ 1.7 km · auto ~5 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">5:00 PM</span><span class="what"><b>Karni Mata hilltop: sunset, stay until dark</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Karni+Mata+ropeway+Udaipur+sunset" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Manshapurna+Karni+Mata+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:45 PM; colours peak just after</small></span><span class="c">100</span></li>
-          <li><span class="t">6:45 PM</span><span class="what"><b>Ambrai Ghat after dark</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Ambrai+Ghat+night+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Ambrai+Ghat+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>City Palace lit up with reflections; the ghat closes around 8 PM</small><span class="dist">≈ 600 m walk · 8 min from 3 Raahi</span></span><span class="c">–</span></li>
-          <li><span class="t">8:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Jheel's Ginger Coffee Bar</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jheel%27s+Ginger+Coffee+Bar+Udaipur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jheel%27s+Ginger+Coffee+Bar+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Nutella pancake and veg pizza, lake view</small><span class="dist">≈ 200 m walk · 3 min from 3 Raahi</span></span><span class="c">300</span></li>
-          <li><span class="t">9:00 PM</span><span class="what"><b>Pack and settle bills</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=3+Raahi+Hostel+Jagdish+Temple+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Bus leaves Udaipol at 7:00 AM</small></span><span class="c">–</span></li>
-          <li><span class="t">All day</span><span class="what"><b>Autos</b></span><span class="c">140</span></li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="day" id="d20">
-      <div class="day-photos">
-        <figure><img src="img/toorji.jpg" alt="Toorji ka Jhalra stepwell" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Toorji ka Jhalra ↗</a></figcaption></figure>
-        <figure><img src="img/clocktower.jpg" alt="Jodhpur Clock Tower" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Ghanta+Ghar+Clock+Tower+Jodhpur" target="_blank" rel="noopener">Clock Tower ↗</a></figcaption></figure>
-      </div>
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">SUN 20 DEC</div><h3>Bus to Jodhpur, stepwell, fort at sunset</h3></div><div class="day-total">₹1,215</div></div>
-        <ul class="plan">
-          <li><span class="t">6:40 AM</span><span class="what"><b>Check out, auto to Udaipol bus stand</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Udaipol+bus+stand+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Pickup below Hotel Sangam · warm layer for the cold morning</small><span class="dist">≈ 2.4 km · auto ~10 min from 3 Raahi</span></span><span class="c">30</span></li>
-          <li><span class="t">7:00 AM</span><span class="what"><b>Swaroop Rath bus to Jodhpur</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Udaipol+bus+stand+Udaipur" target="_blank" rel="noopener">Map ↗</a><small>Booked ✅ · seats 15, 14, 10 · includes breakfast on board</small></span><span class="c">585</span></li>
-          <li><span class="t">11:50 AM</span><span class="what"><b>Arrive at Paota, auto to Zostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Paota+Circle+Jodhpur" target="_blank" rel="noopener">Map: Paota Circle ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map: Zostel ↗</a><small>Drop bags; check-in from 1:00 PM</small><span class="dist">≈ 2.0 km · auto ~5 min from Zostel</span></span><span class="c">30</span></li>
-          <li><span class="t">12:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Shri Mishrilal</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Shri+Mishrilal+makhaniya+lassi+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Mishrilal+Hotel+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Makhaniya lassi (heavy, share one) and pyaaz kachori</small><span class="dist">≈ 500 m walk · 7 min from Zostel</span></span><span class="c">150</span></li>
-          <li><span class="t">1:00 PM</span><span class="what"><b>Check in, shower, rest</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">3:30 PM</span><span class="what"><b>Toorji ka Jhalra stepwell</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Toorji+ka+Jhalra+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Warm late-afternoon light on the steps</small><span class="dist">≈ 100 m walk · 1 min from Zostel</span></span><span class="c">–</span></li>
-          <li><span class="t">4:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Sardar Market snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Arora+shahi+samosa+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Arora+Namkeen+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map: Arora Namkeen ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Chaturbhuj+Rameshchand+Jodhpur" target="_blank" rel="noopener">Map: Chaturbhuj Rameshchand ↗</a><small>Arora shahi samosa and palak patta chaat, then Chaturbhuj gulab jamun</small><span class="dist">≈ 500 m walk · 6 min from Zostel</span></span><span class="c">120</span></li>
-          <li><span class="t">5:20 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gopal Roof Top</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gopal+Roof+Top+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gopal+Roof+Top+Restaurant+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Sunset on Mehrangarh (~5:50 PM), then the fort lit up; early dinner here</small><span class="dist">≈ 250 m walk · 3 min from Zostel</span></span><span class="c">300</span></li>
-          <li><span class="t">7:30 PM</span><span class="what"><b>Clock Tower lit up</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Ghanta+Ghar+Jodhpur+night" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Ghanta+Ghar+Clock+Tower+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Night photos and the market buzz</small><span class="dist">≈ 350 m walk · 4 min from Zostel</span></span><span class="c">–</span></li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="day" id="d21">
-      <div class="day-photos">
-        <figure><img src="img/mehrangarh.jpg" alt="Mehrangarh Fort" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Mehrangarh ↗</a></figcaption></figure>
-        <figure><img src="img/jaswant.jpg" alt="Jaswant Thada" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Jaswant Thada ↗</a></figcaption></figure>
-        <figure><img src="img/bluecity.jpg" alt="Blue houses of Jodhpur seen from the fort" loading="lazy"><figcaption><a href="https://www.google.com/search?tbm=isch&q=Jodhpur+blue+city" target="_blank" rel="noopener">The blue city ↗</a></figcaption></figure>
-      </div>
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">MON 21 DEC</div><h3>Mehrangarh, blue lanes, Jaswant Thada, Gypsy thali</h3></div><div class="day-total">₹1,284</div></div>
-        <ul class="plan">
-          <li><span class="t">8:00 AM</span><span class="what"><b><span class="food-ico">Eat</span> · Janta Sweet Home</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Janta+Sweet+Home+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Janta+Sweet+Home+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Mirchi bada, pyaaz kachori, one mawa kachori to share</small><span class="dist">≈ 1.3 km walk · 18 min from Zostel</span></span><span class="c">130</span></li>
-          <li><span class="t">8:45 AM</span><span class="what"><b>Auto up to the Mehrangarh gate</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Spares the ankle; there is a lift inside (small fee)</small></span><span class="c">–</span></li>
-          <li><span class="t">9:00 AM</span><span class="what"><b>Mehrangarh Fort</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Mehrangarh+Fort+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Opens 9:00 AM; book online; about ₹100 with audio guide; camera fee may apply</small><span class="dist">≈ 1.5 km walk · 20 min from Zostel</span></span><span class="c">100</span></li>
-          <li><span class="t">11:30 AM</span><span class="what"><b>Rest at Zostel</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">1:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Vijay Restaurant</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Vijay+Restaurant+Jodhpur+malai+roti" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Vijay+Restaurant+Nai+Sarak+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Malai roti, gulab jamun ki sabzi, Jodhpuri kabuli · opposite Sardar Market</small><span class="dist">≈ 400 m walk · 5 min from Zostel</span></span><span class="c">250</span></li>
-          <li><span class="t">2:30 PM</span><span class="what"><b>Blue city lanes</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jodhpur+blue+city+Navchokiya+lanes" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Navchokiya+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Navchokiya and Brahmpuri; short loops at an easy pace</small><span class="dist">≈ 900 m walk · 12 min from Zostel</span></span><span class="c">–</span></li>
-          <li><span class="t">4:00 PM</span><span class="what"><b>Jaswant Thada</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Marble in golden light and the Mehrangarh south-face photo; finish by 5:00 PM</small><span class="dist">≈ 1.6 km walk · 21 min from Zostel</span></span><span class="c">30</span></li>
-          <li><span class="t">5:00 PM</span><span class="what"><b>Sunset from Jaswant Thada or the Zostel rooftop</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jaswant+Thada+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Sunset about 5:50 PM</small></span><span class="c">–</span></li>
-          <li><span class="t">7:30 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Gypsy</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Gypsy+restaurant+Jodhpur+thali" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Gypsy+Vegetarian+Restaurant+Sardarpura+Jodhpur" target="_blank" rel="noopener">Map ↗</a><small>Unlimited thali, ₹499 + GST; try the lahsuni kofta, masala paratha, halwa, ker sangri</small><span class="dist">≈ 3.9 km · auto ~15 min from Zostel</span></span><span class="c">524</span></li>
-          <li><span class="t">9:00 PM</span><span class="what"><b><span class="food-ico">Eat</span> · Motu Jalebi or Mishrilal rabri, plus train snacks</b> <a class="pics" href="https://www.google.com/search?tbm=isch&q=Motu+jalebi+Jodhpur" target="_blank" rel="noopener">Photos ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Motu+Jalebi+Wala+Jodhpur" target="_blank" rel="noopener">Map: Motu Jalebi ↗</a> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Shri+Mishrilal+Hotel+Jodhpur" target="_blank" rel="noopener">Map: Shri Mishrilal ↗</a><small>Buy ghevar or mawa kachori for tomorrow</small><span class="dist">≈ 350 m walk · 4 min from Zostel</span></span><span class="c">100</span></li>
-          <li><span class="t">9:30 PM</span><span class="what"><b>Pack; tell Zostel you leave at 4:30 AM</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Zostel+Jodhpur+Clock+Tower" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">All day</span><span class="what"><b>Autos</b></span><span class="c">150</span></li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="day home" id="d22">
-      <div class="day-body">
-        <div class="day-head"><div><div class="date">TUE 22 DEC</div><h3>AC day train home</h3></div><div class="day-total">₹1,788</div></div>
-        <ul class="plan">
-          <li><span class="t">4:30 AM</span><span class="what"><b>Check out of Zostel, auto to Jodhpur Jn</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jodhpur+Junction+railway+station" target="_blank" rel="noopener">Map ↗</a><small>Keep ID handy; autos wait near the Clock Tower</small><span class="dist">≈ 2.0 km · auto ~5 min from Zostel</span></span><span class="c">30</span></li>
-          <li><span class="t">5:10 AM</span><span class="what"><b>Train 14807, AC 3-tier, coach BE1</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Jodhpur+Junction+railway+station" target="_blank" rel="noopener">Map ↗</a><small>Berths 33, 34, 36 in one bay · booked ✅</small></span><span class="c">1,288</span></li>
-          <li><span class="t">Day</span><span class="what"><b><span class="food-ico">Eat</span> · Breakfast, lunch and snacks on the train</b><small>Buy kachori and fruit in Jodhpur the night before</small></span><span class="c">450</span></li>
-          <li><span class="t">Evening</span><span class="what"><b>Vishwa gets off at Surat</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Surat+railway+station" target="_blank" rel="noopener">Map ↗</a></span><span class="c">–</span></li>
-          <li><span class="t">9:42 PM</span><span class="what"><b>Vatsal + Janhavi at Borivali, then the local to Virar</b> <a class="pics map" href="https://www.google.com/maps/search/?api=1&query=Borivali+railway+station" target="_blank" rel="noopener">Map ↗</a></span><span class="c">20</span></li>
-        </ul>
-      </div>
-    </article>
   </div>
 </section>
 
@@ -851,6 +915,72 @@ footer{border-top:1px solid var(--line);padding-block:2rem;color:var(--muted);fo
     if(e.key === '/' && ov.hidden && !/input|textarea/i.test((document.activeElement||{}).tagName||'')){ e.preventDefault(); open(); }
   });
   window.__tripSearch = search;
+})();
+</script>
+<script>
+(function(){
+  var DAYS={d16:'2026-12-16',d17:'2026-12-17',d18:'2026-12-18',d19:'2026-12-19',d20:'2026-12-20',d21:'2026-12-21',d22:'2026-12-22'};
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+  // ticks + expand
+  document.querySelectorAll('.plan li[data-k]').forEach(function(li){
+    var cb=li.querySelector('.tick'), k='tick:'+li.dataset.k;
+    if(store.get(k)==='1'){cb.checked=true;li.classList.add('done')}
+    cb.addEventListener('change',function(){li.classList.toggle('done',cb.checked);store.set(k,cb.checked?'1':null);update()});
+    if(li.querySelector('.what small,.what .dist,.what .pics:not(.map)')) li.classList.add('has-more');
+    li.addEventListener('click',function(e){if(e.target.closest('a,input,label'))return; if(li.classList.contains('has-more')) li.classList.toggle('open')});
+  });
+  var dt=document.getElementById('dToggle');
+  function setDetails(on){document.body.classList.toggle('details',on);dt.setAttribute('aria-pressed',on);dt.textContent=on?'Hide details':'Show all details';store.set('details',on?'1':null)}
+  dt.addEventListener('click',function(){setDetails(!document.body.classList.contains('details'))});
+  if(store.get('details')==='1') setDetails(true);
+  // timeline
+  function parseT(s){var m=/^(\d{1,2}):(\d\d)\s*(AM|PM)$/.exec(s.trim());if(!m)return null;var h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2]}
+  var stops=[];
+  Object.keys(DAYS).forEach(function(id){
+    var base=new Date(DAYS[id]+'T00:00:00+05:30').getTime(), prev=-1, roll=0;
+    document.querySelectorAll('#'+id+' .plan li[data-k]').forEach(function(li){
+      var t=parseT(li.querySelector('.t').textContent); if(t==null)return;
+      if(t<prev) roll+=1440; prev=t;
+      var b=li.querySelector('.what>b'), map=li.querySelector('a.map');
+      stops.push({li:li,day:id,at:base+(t+roll)*60000,time:li.querySelector('.t').textContent.trim(),name:b.textContent.replace(/^Eat · /,''),map:map&&map.href});
+    });
+  });
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function mapA(s){return s.map?' <a class="pics map" href="'+s.map+'" target="_blank" rel="noopener">Map ↗</a>':''}
+  var bar=document.getElementById('nnBar'), q=document.getElementById('qNow'), tl=document.getElementById('todayLink');
+  function istDay(ms){return new Date(ms+330*60000).toISOString().slice(0,10)}
+  function update(){
+    var now=Date.now();
+    stops.forEach(function(s){s.li.classList.remove('now','next')});
+    document.querySelectorAll('.day.is-today').forEach(function(d){d.classList.remove('is-today')});
+    var first=stops[0], last=stops[stops.length-1];
+    var today=istDay(now), tid=null;
+    Object.keys(DAYS).forEach(function(id){if(DAYS[id]===today)tid=id});
+    if(tid){tl.href='#'+tid;document.getElementById(tid).classList.add('is-today')}
+    else {tl.href='#quick'}
+    if(now<first.at-36*3600000||now>last.at+6*3600000){bar.hidden=true;q.hidden=true;tl.hidden=!tid;return}
+    tl.hidden=false;
+    var cur=null,nxt=null;
+    for(var i=0;i<stops.length;i++){ if(stops[i].at<=now) cur=stops[i]; else { nxt=stops[i]; break; } }
+    // skip ticked stops for "next"
+    var j=nxt?stops.indexOf(nxt):-1; while(j>=0&&j<stops.length&&stops[j].li.classList.contains('done')) j++;
+    nxt=j>=0&&j<stops.length?stops[j]:null;
+    if(cur&&!cur.li.classList.contains('done')) cur.li.classList.add('now'); else if(cur&&cur.li.classList.contains('done')) cur=null;
+    if(nxt) nxt.li.classList.add('next');
+    var dayName=function(s){return document.querySelector('#'+s.day+' .date').textContent.split(' ').slice(0,2).join(' ')};
+    var html='';
+    if(cur) html+='<span class="lbl n">NOW</span>'+esc(cur.time)+' · '+esc(cur.name)+mapA(cur)+'<br>';
+    if(nxt) html+='<span class="lbl x">NEXT</span>'+(nxt.day!==(cur&&cur.day)?esc(dayName(nxt))+' ':'')+esc(nxt.time)+' · '+esc(nxt.name)+mapA(nxt);
+    if(!nxt&&!cur) html='Trip done. Welcome home!';
+    q.innerHTML=html+'<br><a class="go" href="#'+(tid||(nxt||cur).day)+'">Open today\'s plan ↓</a>';
+    q.hidden=false;
+    var s=nxt||cur;
+    bar.innerHTML=s?('<b>'+(s===nxt?'Next':'Now')+'</b> '+esc(s.time)+' · '+esc(s.name)+mapA(s)):'';
+    bar.hidden=!s;
+  }
+  update(); setInterval(update,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)update()});
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
 </body>
